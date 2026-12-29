@@ -5,6 +5,9 @@ plugins {
     id("java-plugin")
 }
 
+val author = rootProject.property("repository_owner").toString()
+val projectName = rootProject.name
+
 mavenPublishing {
     checksums(Checksum.MD5, Checksum.SHA1, Checksum.SHA256, Checksum.SHA512)
     excludeSignatureChecksums(false)
@@ -12,16 +15,16 @@ mavenPublishing {
     publishToMavenCentral(automaticRelease = true)
     signAllPublications()
 
-    coordinates("com.ryderbelserion.scribe", "scribe", "1.0.0")
+    coordinates(rootProject.group.toString(), projectName.lowercase(), rootProject.version.toString())
 
     pom {
-        name.set("Scribe")
+        name.set(projectName)
 
-        description.set("A lightweight logger utility wrapping around Java's logger util.")
+        description.set(rootProject.description)
 
         inceptionYear.set("2026")
 
-        url.set("https://github.com/ryderbelserion/Scribe/")
+        url.set("https://github.com/${author}/${projectName}/")
 
         licenses {
             license {
@@ -32,16 +35,16 @@ mavenPublishing {
 
         developers {
             developer {
-                id.set("ryderbelserion")
+                id.set(author)
                 name.set("Ryder Belserion")
-                url.set("https://github.com/ryderbelserion/")
+                url.set("https://github.com/${author}/")
             }
         }
 
         scm {
-            url.set("https://github.com/ryderbelserion/Scribe/")
-            connection.set("scm:git:git://github.com/ryderbelserion/Scribe.git")
-            developerConnection.set("scm:git:ssh://git@github.com/ryderbelserion/Scribe.git")
+            url.set("https://github.com/${author}/${projectName}/")
+            connection.set("scm:git:git://github.com/${author}/${projectName}.git")
+            developerConnection.set("scm:git:ssh://git@github.com/ryderbelserion/${projectName}.git")
         }
     }
 }
@@ -50,7 +53,7 @@ publishing {
     repositories {
         maven {
             url = uri("https://repo.crazycrew.us/releases")
-            name = "Scribe"
+            name = projectName
 
             credentials {
                 username = System.getenv().getOrDefault("GRADLE_USERNAME", "")

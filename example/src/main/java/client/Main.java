@@ -3,8 +3,10 @@ import client.debug.DebugLogger;
 import com.ryderbelserion.scribe.objects.ScribeLogger;
 
 void main() {
+    final Scribe scribe = new Scribe("scribe", "Client thread", "logs/latest.logs", 4000, true, false);
+
     Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-        final ScribeLogger logger = Scribe.get();
+        final ScribeLogger logger = scribe.get();
 
         logger.warning("Shutting down!");
         logger.getChild("Debug").warning("Shutting down!");
@@ -12,14 +14,8 @@ void main() {
         logger.close();
     }));
 
-    Scribe.add("default", new ScribeLogger("scribe", "Client thread").withFileHandler(
-            "logs/latest.log",
-            4000, // 4kb limit before rolling over.
-            true,
-            false
-    ).build());
 
-    final ScribeLogger logger = Scribe.get();
+    final ScribeLogger logger = scribe.get();
 
     logger.addChild("Debug", new DebugLogger(logger));
 
