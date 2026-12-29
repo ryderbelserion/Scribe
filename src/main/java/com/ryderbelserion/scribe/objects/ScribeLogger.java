@@ -32,6 +32,7 @@ public class ScribeLogger extends Logger {
 
     private final Map<String, ScribeLogger> children = new HashMap<>();
     private final ConsoleHandler handler;
+    private final String prefix;
 
     /**
      * Constructs a custom {@link ScribeLogger} instance.
@@ -49,7 +50,7 @@ public class ScribeLogger extends Logger {
         setUseParentHandlers(false);
         setLevel(Level.ALL);
 
-        final ScribeFormatter formatter = new ScribeFormatter(prefix);
+        final ScribeFormatter formatter = new ScribeFormatter(this.prefix = prefix);
 
         final ConsoleHandler handler = new ConsoleHandler() {{
             setOutputStream(System.out);
@@ -286,6 +287,15 @@ public class ScribeLogger extends Logger {
      */
     public void purgeChildren() {
         this.children.clear();
+    }
+
+    /**
+     * Fetches the logger prefix.
+     *
+     * @return the logger prefix
+     */
+    public String getPrefix() {
+        return this.prefix;
     }
 
     /**
