@@ -30,8 +30,8 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Publish Maven Central
-        run: gradle publishToMavenCentral --no-configuration-cache --no-build-cache
+      #- name: Publish Maven Central
+      #  run: gradle publishToMavenCentral --no-configuration-cache --no-build-cache
 
       - name: Publish Repository
         run: gradle publishAllPublicationsToScribeRepository
