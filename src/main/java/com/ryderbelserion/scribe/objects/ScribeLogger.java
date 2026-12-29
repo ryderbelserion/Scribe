@@ -90,26 +90,25 @@ public class ScribeLogger extends Logger {
     /**
      * Adds the ability to log messages to file using a FileAppender with automatic rollover based on file size.
      *
-     * @param path the location of your log file
+     * @param disk the location of your log file
      * @param ceiling the max size of the file
      * @param append whether to append to the file or not
      * @return {@link ScribeLogger}
      */
-    public ScribeLogger withFileHandler(final String path, final long ceiling, final boolean append) {
-        return withFileHandler(path, ceiling, append, false);
+    public ScribeLogger withFileHandler(final Path disk, final long ceiling, final boolean append) {
+        return withFileHandler(disk, ceiling, append, false);
     }
 
     /**
      * Adds the ability to log messages to file using a FileAppender with automatic rollover based on file size.
      *
-     * @param path the location of your log file
+     * @param disk the location of your log file
      * @param ceiling the max size of the file
      * @param append whether to append to the file or not
      * @param isRollover automatically rolls over file if true
      * @return {@link ScribeLogger}
      */
-    public ScribeLogger withFileHandler(final String path, final long ceiling, final boolean append, final boolean isRollover) {
-        final Path disk = Path.of(path);
+    public ScribeLogger withFileHandler(final Path disk, final long ceiling, final boolean append, final boolean isRollover) {
         final Path parent = disk.getParent();
 
         if (!Files.exists(parent)) {

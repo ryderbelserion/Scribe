@@ -1,6 +1,8 @@
 package com.ryderbelserion.scribe;
 
 import com.ryderbelserion.scribe.objects.ScribeLogger;
+
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -26,7 +28,7 @@ public class Scribe {
     public Scribe(
             final String name,
             final String prefix,
-            final String path,
+            final Path path,
             final int ceiling,
             final boolean append,
             final boolean isRollover
@@ -49,7 +51,7 @@ public class Scribe {
      * @param ceiling the size limit of the default scribe log files
      * @param append this will append to the log file if true
      */
-    public Scribe(final String name, final String prefix, final String path, final int ceiling, final boolean append) {
+    public Scribe(final String name, final String prefix, final Path path, final int ceiling, final boolean append) {
         this(name, prefix, path, ceiling, append, false);
     }
 
@@ -61,7 +63,7 @@ public class Scribe {
      * @param path the path of the default scribe for where logs are written to
      * @param ceiling the size limit of the default scribe log files
      */
-    public Scribe(final String name, final String prefix, final String path, final int ceiling) {
+    public Scribe(final String name, final String prefix, final Path path, final int ceiling) {
         this(name, prefix, path, ceiling, true, false);
     }
 
@@ -72,18 +74,8 @@ public class Scribe {
      * @param prefix the prefix of the default scribe
      * @param path the path of the default scribe for where logs are written to
      */
-    public Scribe(final String name, final String prefix, final String path) {
+    public Scribe(final String name, final String prefix, final Path path) {
         this(name, prefix, path, 4000, true, false);
-    }
-
-    /**
-     * Builds the scribe object.
-     *
-     * @param name the name of the default scribe
-     * @param prefix the prefix of the default scribe
-     */
-    public Scribe(final String name, final String prefix) {
-        this(name, prefix, "logs/latest.logs");
     }
 
     /**

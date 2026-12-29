@@ -3,7 +3,7 @@ import client.debug.DebugLogger;
 import com.ryderbelserion.scribe.objects.ScribeLogger;
 
 void main() {
-    final Scribe scribe = new Scribe("scribe", "Client thread", "logs/latest.logs", 4000, true, false);
+    final Scribe scribe = new Scribe("scribe", "Client thread", Path.of("logs").resolve("latest.log"), 4000, true, false);
 
     Runtime.getRuntime().addShutdownHook(new Thread(() -> {
         final ScribeLogger logger = scribe.get();
