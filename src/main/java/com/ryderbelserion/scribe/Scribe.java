@@ -1,7 +1,6 @@
 package com.ryderbelserion.scribe;
 
 import com.ryderbelserion.scribe.objects.ScribeLogger;
-
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
@@ -39,7 +38,7 @@ public class Scribe {
                 ceiling, // 4kb limit before rolling over.
                 append,
                 isRollover
-        ).build());
+        ));
     }
 
     /**

@@ -1,6 +1,7 @@
 package client.debug;
 
 import com.ryderbelserion.scribe.objects.ScribeLogger;
+
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 

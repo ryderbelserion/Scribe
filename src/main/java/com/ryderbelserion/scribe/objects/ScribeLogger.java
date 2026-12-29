@@ -1,10 +1,13 @@
 package com.ryderbelserion.scribe.objects;
 
+import com.ryderbelserion.scribe.objects.formatters.PlainFormatter;
+import com.ryderbelserion.scribe.objects.formatters.ScribeFormatter;
+import com.ryderbelserion.scribe.objects.other.Note;
+import org.jspecify.annotations.Nullable;
 import java.io.IOException;
-import java.io.PrintStream;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -12,111 +15,165 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.FileHandler;
-import java.util.logging.Formatter;
 import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
-import java.util.stream.Stream;
 import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * This class extends {@link Logger}, and builds on it by adding child loggers, formatting changes, and automatic rollover.
+ * Extends {@link Logger} by adding child loggers, custom formatting, and automatic file rollover.
  *
  * @author ryderbelserion
  */
 public class ScribeLogger extends Logger {
 
     private final Map<String, ScribeLogger> children = new HashMap<>();
-    private final String prefix;
+    private final ConsoleHandler handler;
 
     /**
-     * Builds a custom {@link Logger} object.
+     * Constructs a custom {@link ScribeLogger} instance.
      *
-     * @param name the name of the logger
-     * @param prefix the prefix of the logger
+     * @param name   the name of the logger
+     * @param prefix the prefix prepended to log messages
      */
     public ScribeLogger(final String name, final String prefix) {
         super(name, null);
 
-        this.prefix = prefix;
-
-        for (final Handler handler : getHandlers()) { // remove the pre-defined handlers.
+        for (final Handler handler : getHandlers()) { // remove all handlers.
             removeHandler(handler);
         }
 
-        buildHandler(Level.INFO, System.out);
-        buildHandler(Level.SEVERE, System.err);
-        buildHandler(Level.WARNING, System.err);
-
         setUseParentHandlers(false);
+        setLevel(Level.ALL);
 
-        withFormatter();
+        final ScribeFormatter formatter = new ScribeFormatter(prefix);
+
+        final ConsoleHandler handler = new ConsoleHandler() {{
+            setOutputStream(System.out);
+        }};
+
+        handler.setFormatter(formatter);
+        handler.setLevel(Level.ALL);
+
+        addHandler(this.handler = handler);
     }
 
-    private ConsoleHandler handler;
-
     /**
-     * Customizes the formatter for this instance of Logger.
+     * Logs an informational message with an associated throwable.
      *
-     * @param format the optional format to define how the messages look.
-     * @return {@link ScribeLogger}
+     * @param note      the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     * @param args      optional arguments used to format the message
      */
-    public ScribeLogger withFormatter(final String format) {
-        this.handler = new ConsoleHandler();
-
-        this.handler.setFormatter(new Formatter() {
-            @Override
-            public String format(final LogRecord record) {
-                return replace(format.isEmpty() ? "[{date}] [{prefix}/{level}]: {message}" : format, Map.of(
-                        "{message}", record.getMessage(),
-                        "{level}", record.getLevel().getName(),
-                        "{date}", DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault()).format(Instant.now()),
-                        "{prefix}", prefix
-                )) + "\n";
-            }
-        });
-
-        return this;
+    public void info(final Note note, final Throwable throwable, final Object... args) {
+        log(record(Level.INFO, note, throwable, args));
     }
 
     /**
-     * Cleans up all children, and custom handlers.
+     * Logs a warning message with an associated throwable.
      *
-     * @return {@link ScribeLogger}
+     * @param note      the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     * @param args      optional arguments used to format the message
      */
-    public ScribeLogger close() {
-        for (final Handler handler : getHandlers()) {
-            handler.close();
-        }
-
-        purgeChildren();
-
-        return this;
+    public void warn(final Note note, final Throwable throwable, final Object... args) {
+        log(record(Level.WARNING, note, throwable, args));
     }
 
     /**
-     * Adds the ability to log messages to file using a FileAppender with automatic rollover based on file size.
+     * Logs a severe error message with an associated throwable.
      *
-     * @param disk the location of your log file
-     * @param ceiling the max size of the file
-     * @param append whether to append to the file or not
-     * @return {@link ScribeLogger}
+     * @param note      the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     * @param args      optional arguments used to format the message
+     */
+    public void error(final Note note, final Throwable throwable, final Object... args) {
+        log(record(Level.SEVERE, note, throwable, args));
+    }
+
+    /**
+     * Logs an informational message.
+     *
+     * @param note the log message
+     * @param args optional arguments used to format the message
+     */
+    public void info(final Note note, final Object... args) {
+        info(note, null, args);
+    }
+
+    /**
+     * Logs an informational message.
+     *
+     * @param note the log message
+     * @param args optional arguments used to format the message
+     */
+    public void info(final String note, final Object... args) {
+        info(Note.of(note), args);
+    }
+
+    /**
+     * Logs a warning message.
+     *
+     * @param note the log message
+     * @param args optional arguments used to format the message
+     */
+    public void warn(final Note note, final Object... args) {
+        warn(note, null, args);
+    }
+
+    /**
+     * Logs a warning message.
+     *
+     * @param note the log message
+     * @param args optional arguments used to format the message
+     */
+    public void warn(final String note, final Object... args) {
+        warn(Note.of(note), args);
+    }
+
+    /**
+     * Logs a severe error message.
+     *
+     * @param note the log message
+     * @param args optional arguments used to format the message
+     */
+    public void error(final Note note, final Object... args) {
+        error(note, null, args);
+    }
+
+    /**
+     * Logs a severe error message.
+     *
+     * @param note the log message
+     * @param args optional arguments used to format the message
+     */
+    public void error(final String note, final Object... args) {
+        error(Note.of(note), args);
+    }
+
+    /**
+     * Configures file logging with automatic rollover when the log file exceeds the size limit.
+     *
+     * @param disk    the path to the log file
+     * @param ceiling the maximum file size in bytes before rolling over
+     * @param append  {@code true} to append to an existing file, {@code false} to overwrite
+     * @return this {@link ScribeLogger} instance for chaining
      */
     public ScribeLogger withFileHandler(final Path disk, final long ceiling, final boolean append) {
         return withFileHandler(disk, ceiling, append, false);
     }
 
     /**
-     * Adds the ability to log messages to file using a FileAppender with automatic rollover based on file size.
+     * Configures file logging with automatic rollover based on file size or a forced flag.
      *
-     * @param disk the location of your log file
-     * @param ceiling the max size of the file
-     * @param append whether to append to the file or not
-     * @param isRollover automatically rolls over file if true
-     * @return {@link ScribeLogger}
+     * @param disk       the path to the log file
+     * @param ceiling    the maximum file size in bytes before rolling over
+     * @param append     {@code true} to append to an existing file, {@code false} to overwrite
+     * @param isRollover {@code true} to force immediate rollover into a compressed archive
+     * @return this {@link ScribeLogger} instance for chaining
      */
     public ScribeLogger withFileHandler(final Path disk, final long ceiling, final boolean append, final boolean isRollover) {
         final Path parent = disk.getParent();
@@ -135,10 +192,12 @@ public class ScribeLogger extends Logger {
                 final double size = ceiling / 1024.0;
 
                 if (isRollover || bytes >= 0 && bytes >= size) { // only zip if isRollover is true, or if the second conditions match.
-                    int count;
+                    int count = 1;
 
-                    try (final Stream<Path> paths = Files.list(parent).filter(target -> !target.endsWith(".gz"))) {
-                        count = paths.toList().size();
+                    try (final DirectoryStream<Path> stream = Files.newDirectoryStream(parent, "*.log.gz")) {
+                        for (final Path ignored : stream) {
+                            count++;
+                        }
                     }
 
                     final String time = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault()).format(Instant.now());
@@ -151,7 +210,7 @@ public class ScribeLogger extends Logger {
 
                         output.putNextEntry(entry);
 
-                        Files.copy(zip, disk, StandardCopyOption.REPLACE_EXISTING);
+                        Files.copy(zip, disk);
 
                         output.closeEntry();
                     } catch (final Exception exception) {
@@ -168,7 +227,7 @@ public class ScribeLogger extends Logger {
         try {
             final FileHandler fileHandler = new FileHandler(disk.toAbsolutePath().toString(), append);
 
-            fileHandler.setFormatter(this.handler.getFormatter());
+            fileHandler.setFormatter(new PlainFormatter(this.handler.getFormatter()));
 
             addHandler(fileHandler);
         } catch (final IOException exception) {
@@ -179,124 +238,88 @@ public class ScribeLogger extends Logger {
     }
 
     /**
-     * Adds a child logger to the parent logger.
+     * Closes all attached handlers and removes all registered child loggers.
      *
-     * @param value the name of the child logger
-     * @param logger the instance of the child logger
+     * @return this {@link ScribeLogger} instance for chaining
+     */
+    public ScribeLogger close() {
+        for (final Handler handler : getHandlers()) {
+            handler.close();
+        }
+
+        purgeChildren();
+
+        return this;
+    }
+
+    /**
+     * Registers a child logger under the given name if not already present.
+     *
+     * @param value  the unique name of the child logger
+     * @param logger the {@link ScribeLogger} instance to register
      */
     public void addChild(final String value, final ScribeLogger logger) {
         this.children.putIfAbsent(value, logger);
     }
 
     /**
-     * Removes a child logger from the parent logger.
+     * Unregisters a child logger by name.
      *
-     * @param value the name of the child logger
+     * @param value the name of the child logger to remove
      */
     public void removeChild(final String value) {
         this.children.remove(value);
     }
 
     /**
-     * Fetches a child logger from the parent logger.
+     * Retrieves a registered child logger by name.
      *
-     * @param value the name of the children logger
-     * @return {@link ScribeLogger}
+     * @param value the name of the child logger
+     * @return the matching {@link ScribeLogger}, or {@code null} if not found
      */
     public ScribeLogger getChild(final String value) {
         return this.children.get(value);
     }
 
     /**
-     * Purges all children!
+     * Removes all registered child loggers.
      */
     public void purgeChildren() {
         this.children.clear();
     }
 
     /**
-     * Adds the formatter without a custom format supplied.
+     * Creates a custom log record.
      *
-     * @return {@link ScribeLogger}
+     * @param level     the logging level
+     * @param note      the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     * @param args      optional arguments used to format the message
+     * @return a newly created {@link LogRecord}
      */
-    public ScribeLogger withFormatter() {
-        return withFormatter("");
-    }
+    private LogRecord record(final Level level, final Note note, @Nullable final Throwable throwable, final Object... args) {
+        final LogRecord record = new LogRecord(level, note.getNote());
 
-    /**
-     * Builds the handlers.
-     *
-     * @return {@link ScribeLogger}
-     */
-    public ScribeLogger build() {
-        if (this.handler == null) {
-            return this;
+        if (throwable != null) {
+            record.setThrown(throwable);
         }
 
-        addHandler(this.handler);
-
-        return this;
-    }
-
-    /**
-     * Gets the parent logger prefix.
-     *
-     * @return the parent logger prefix
-     */
-    public String getPrefix() {
-        return this.prefix;
-    }
-
-    /**
-     * Builds a handler to be able to change the System.out, and log level
-     *
-     * @param level the log level
-     * @param output the System.out or System.err output
-     * @return {@link ConsoleHandler}
-     */
-    private ConsoleHandler buildHandler(final Level level, final PrintStream output) {
-        return new ConsoleHandler() {
-            {
-                setOutputStream(output);
-                setLevel(level);
-            }
-        };
-    }
-
-    /**
-     * Replaces all values that match the placeholders on the message.
-     *
-     * @param message the message to replace
-     * @param placeholders the placeholders to check for
-     * @return the replaced message
-     */
-    private String replace(final String message, final Map<String, String> placeholders) {
-        String safeMessage = message;
-
-        if (placeholders.isEmpty()) {
-            return safeMessage;
+        if (args != null && args.length > 0) {
+            record.setParameters(args);
         }
 
-        for (final Map.Entry<String, String> key : placeholders.entrySet()) {
-            if (key == null) {
-                continue;
-            }
+        return record;
+    }
 
-            final String placeholder = key.getKey();
-
-            if (placeholder.isEmpty()) {
-                continue;
-            }
-
-            final String value = key.getValue();
-
-            if (value.isEmpty()) {
-                continue;
-            }
-
-            safeMessage = safeMessage.replace(placeholder, value).replace(placeholder.toLowerCase(), value);
-        }
-
-        return safeMessage;
+    /**
+     * Creates a custom log record without an associated throwable.
+     *
+     * @param level the logging level
+     * @param note  the log message
+     * @param args  optional arguments used to format the message
+     * @return a newly created {@link LogRecord}
+     */
+    private LogRecord record(final Level level, final Note note, final Object... args) {
+        return record(level, note, null, args);
     }
 }
