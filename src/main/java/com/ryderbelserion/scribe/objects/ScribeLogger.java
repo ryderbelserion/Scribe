@@ -1,6 +1,7 @@
 package com.ryderbelserion.scribe.objects;
 
 import java.io.IOException;
+import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -13,6 +14,7 @@ import java.util.logging.ConsoleHandler;
 import java.util.logging.FileHandler;
 import java.util.logging.Formatter;
 import java.util.logging.Handler;
+import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -40,6 +42,14 @@ public class ScribeLogger extends Logger {
         super(name, null);
 
         this.prefix = prefix;
+
+        for (final Handler handler : getHandlers()) { // remove the pre-defined handlers.
+            removeHandler(handler);
+        }
+
+        buildHandler(Level.INFO, System.out);
+        buildHandler(Level.SEVERE, System.err);
+        buildHandler(Level.WARNING, System.err);
 
         setUseParentHandlers(false);
 
@@ -235,6 +245,22 @@ public class ScribeLogger extends Logger {
      */
     public String getPrefix() {
         return this.prefix;
+    }
+
+    /**
+     * Builds a handler to be able to change the System.out, and log level
+     *
+     * @param level the log level
+     * @param output the System.out or System.err output
+     * @return {@link ConsoleHandler}
+     */
+    private ConsoleHandler buildHandler(final Level level, final PrintStream output) {
+        return new ConsoleHandler() {
+            {
+                setOutputStream(output);
+                setLevel(level);
+            }
+        };
     }
 
     /**

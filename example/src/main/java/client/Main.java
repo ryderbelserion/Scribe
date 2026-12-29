@@ -21,5 +21,5 @@ void main() {
 
     logger.warning("Guten Tag!!");
 
-    logger.getChild("Debug").warning("Guten Tag!");
+    logger.getChild("Debug").info("Guten Tag!");
 }
