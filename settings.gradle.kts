@@ -4,4 +4,4 @@ plugins {
 
 rootProject.name = "Scribe"
 
-include("example")
+include("paper")

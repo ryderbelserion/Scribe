@@ -10,7 +10,8 @@ public class DebugLogger extends ScribeLogger {
     private final Logger logger;
 
     public DebugLogger(final Logger logger) {
-        super(logger.getName() + ".Debug", null);
+        super(logger.getName() + ".Debug", null,
+                "[{date}] [{prefix}/{color}{level}{reset}]: {color}{message}{separator}{reset}");
 
         setLevel(logger.getLevel());
 

@@ -1,0 +1,8 @@
+name: 'Scribe'
+main: 'com.ryderbelserion.scribe.paper.ScribePlugin'
+
+version: '1.0.0'
+api-version: '26.4.1'
+description: 'A test plugin.'
+
+authors: [ ryderbelserion ]

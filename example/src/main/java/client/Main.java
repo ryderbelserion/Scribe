@@ -4,7 +4,7 @@ import com.ryderbelserion.scribe.objects.ScribeLogger;
 import com.ryderbelserion.scribe.objects.other.Note;
 
 void main() {
-    final Scribe scribe = new Scribe("scribe", "Client thread", Path.of("client").resolve("logs").resolve("latest.log"), 4000, true, false);
+    final Scribe scribe = new Scribe("scribe", "Client thread", "[{date}] [{prefix}/{color}{level}{reset}]: {color}{message}{separator}{reset}", Path.of("client").resolve("logs").resolve("latest.log"), 4000, true, false);
 
     Runtime.getRuntime().addShutdownHook(new Thread(() -> {
         final ScribeLogger logger = scribe.get();
@@ -14,7 +14,6 @@ void main() {
 
         logger.close();
     }));
-
 
     final ScribeLogger logger = scribe.get();
 
