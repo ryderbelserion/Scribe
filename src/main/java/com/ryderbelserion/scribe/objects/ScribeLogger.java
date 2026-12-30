@@ -96,6 +96,17 @@ public class ScribeLogger extends Logger {
     }
 
     /**
+     * Logs an informational message with an associated throwable.
+     *
+     * @param note      the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     * @param args      optional arguments used to format the message
+     */
+    public void info(final String note, final Throwable throwable, final Object... args) {
+        info(Note.of(note), throwable, args);
+    }
+
+    /**
      * Logs an informational message.
      *
      * @param note the log message
@@ -116,6 +127,17 @@ public class ScribeLogger extends Logger {
     }
 
     /**
+     * Logs a warning message with an associated throwable.
+     *
+     * @param note      the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     * @param args      optional arguments used to format the message
+     */
+    public void warn(final String note, final Throwable throwable, final Object... args) {
+        warn(Note.of(note), throwable, args);
+    }
+
+    /**
      * Logs a warning message.
      *
      * @param note the log message
@@ -133,6 +155,17 @@ public class ScribeLogger extends Logger {
      */
     public void warn(final String note, final Object... args) {
         warn(Note.of(note), args);
+    }
+
+    /**
+     * Logs a severe error message with an associated throwable.
+     *
+     * @param note      the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     * @param args      optional arguments used to format the message
+     */
+    public void error(final String note, final Throwable throwable, final Object... args) {
+        error(Note.of(note), throwable, args);
     }
 
     /**
