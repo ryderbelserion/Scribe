@@ -214,7 +214,7 @@ public class ScribeLogger extends Logger {
 
         if (!Files.exists(parent)) {
             try {
-                Files.createDirectory(parent);
+                Files.createDirectories(parent);
             } catch (final IOException exception) {
                 exception.printStackTrace();
             }
