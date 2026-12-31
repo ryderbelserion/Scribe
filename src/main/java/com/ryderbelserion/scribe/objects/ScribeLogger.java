@@ -3,6 +3,7 @@ package com.ryderbelserion.scribe.objects;
 import com.ryderbelserion.scribe.objects.formatters.PlainFormatter;
 import com.ryderbelserion.scribe.objects.formatters.ScribeFormatter;
 import com.ryderbelserion.scribe.objects.other.Note;
+import com.ryderbelserion.scribe.objects.other.Pen;
 import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -31,8 +32,8 @@ import java.util.zip.ZipOutputStream;
 public class ScribeLogger extends Logger {
 
     private final Map<String, ScribeLogger> children = new HashMap<>();
-    private final ConsoleHandler handler;
     private final String prefix;
+    private final Pen pen;
 
     /**
      * Constructs a custom {@link ScribeLogger} instance.
@@ -40,7 +41,7 @@ public class ScribeLogger extends Logger {
      * @param name   the name of the logger
      * @param prefix the prefix prepended to log messages
      */
-    public ScribeLogger(final String name, final String prefix) {
+    public ScribeLogger(final String name, final String prefix, final Pen pen) {
         super(name, null);
 
         for (final Handler handler : getHandlers()) { // remove all handlers.
@@ -50,7 +51,7 @@ public class ScribeLogger extends Logger {
         setUseParentHandlers(false);
         setLevel(Level.ALL);
 
-        final ScribeFormatter formatter = new ScribeFormatter(this.prefix = prefix);
+        final ScribeFormatter formatter = new ScribeFormatter(this.prefix = prefix, pen.getConsoleFormat(), getName());
 
         final ConsoleHandler handler = new ConsoleHandler() {{
             setOutputStream(System.out);
@@ -59,7 +60,9 @@ public class ScribeLogger extends Logger {
         handler.setFormatter(formatter);
         handler.setLevel(Level.ALL);
 
-        addHandler(this.handler = handler);
+        addHandler(handler);
+
+        this.pen = pen;
     }
 
     /**
@@ -261,7 +264,7 @@ public class ScribeLogger extends Logger {
         try {
             final FileHandler fileHandler = new FileHandler(disk.toAbsolutePath().toString(), append);
 
-            fileHandler.setFormatter(new PlainFormatter(this.handler.getFormatter()));
+            fileHandler.setFormatter(new PlainFormatter(new ScribeFormatter(this.prefix, this.pen.getFileFormat(), getName())));
 
             addHandler(fileHandler);
         } catch (final IOException exception) {

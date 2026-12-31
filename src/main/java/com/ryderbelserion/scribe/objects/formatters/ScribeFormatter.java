@@ -11,6 +11,11 @@ import java.util.Map;
 import java.util.logging.Formatter;
 import java.util.logging.LogRecord;
 
+/**
+ * Creates a custom formatter with built-in placeholder support/colors, and other things like {0} {1} placeholders.
+ *
+ * @author ryderbelserion
+ */
 public class ScribeFormatter extends Formatter {
 
     private static final String yellow = "\u001B[33m";
@@ -18,11 +23,28 @@ public class ScribeFormatter extends Formatter {
     private static final String red = "\u001B[31m";
 
     private final String prefix;
+    private final String format;
+    private final String name;
 
-    public ScribeFormatter(final String prefix) {
+    /**
+     * Creates a custom formatter.
+     *
+     * @param prefix the prefix i.e. Client thread
+     * @param format the output format
+     * @param name the name of the logger
+     */
+    public ScribeFormatter(final String prefix, final String format, final String name) {
         this.prefix = prefix;
+        this.format = format;
+        this.name = name;
     }
 
+    /**
+     * Formats the log output.
+     *
+     * @param record the log record to be formatted.
+     * @return the output
+     */
     @Override
     public String format(final LogRecord record) {
         final String level = record.getLevel().getLocalizedName();
@@ -46,6 +68,7 @@ public class ScribeFormatter extends Formatter {
         placeholders.putAll(Map.of(
                 "{separator}", System.lineSeparator(),
                 "{message}", record.getMessage(),
+                "{name}", this.name,
                 "{level}", character,
                 "{date}", DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault()).format(Instant.now()),
                 "{prefix}", this.prefix,
@@ -57,11 +80,7 @@ public class ScribeFormatter extends Formatter {
                 }
         ));
 
-        if (placeholders.containsKey("{throwable}")) {
-            return replace("[{date}] [{prefix}/{color}{level}{reset}]: {color}{message}{separator}{throwable}{reset}", placeholders, record.getParameters());
-        }
-
-        return replace("[{date}] [{prefix}/{color}{level}{reset}]: {color}{message}{separator}{reset}", placeholders, record.getParameters());
+        return replace(this.format, placeholders, record.getParameters());
     }
 
     /**

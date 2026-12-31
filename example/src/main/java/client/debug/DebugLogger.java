@@ -1,7 +1,7 @@
 package client.debug;
 
 import com.ryderbelserion.scribe.objects.ScribeLogger;
-
+import com.ryderbelserion.scribe.objects.other.Pen;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
@@ -10,8 +10,7 @@ public class DebugLogger extends ScribeLogger {
     private final Logger logger;
 
     public DebugLogger(final Logger logger) {
-        super(logger.getName() + ".Debug", null,
-                "[{date}] [{prefix}/{color}{level}{reset}]: {color}{message}{separator}{reset}");
+        super(logger.getName() + ".Debug", null, Pen.of());
 
         setLevel(logger.getLevel());
 

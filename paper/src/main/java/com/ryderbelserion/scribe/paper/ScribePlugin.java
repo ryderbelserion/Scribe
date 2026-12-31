@@ -5,24 +5,34 @@ import com.ryderbelserion.scribe.objects.ScribeLogger;
 import com.ryderbelserion.scribe.objects.other.Note;
 import com.ryderbelserion.scribe.objects.other.Pen;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jspecify.annotations.NonNull;
 
 public class ScribePlugin extends JavaPlugin {
+
+    private final ScribeLogger logger;
 
     public ScribePlugin() {
         final Scribe scribe = new Scribe(
                 getName(),
                 "Plugin thread",
-                Pen.of().add("console", "[{name}] {color}{message}{separator}{reset}").add("file", "[{date}] [{prefix}/{color}{level}{reset}]: {color}{message}{separator}{reset}"),
+                Pen.of().withConsole("[{name}] {color}{message}{reset}{separator}").withFile("[{date}] [{prefix}/{color}{level}{reset}]: {color}{message}{reset}{separator}"),
                 getDataPath().resolve("logs").resolve("latest.log")
         );
 
         final ScribeLogger logger = scribe.get();
 
         logger.warn(Note.of("This is a test with {0} for {1}!"), "Scribe", "placeholders");
+
+        this.logger = logger;
     }
 
     @Override
     public void onEnable() {
+        getLogger().warn("This is a test, {0}", "beans");
+    }
 
+    @Override
+    public @NonNull ScribeLogger getLogger() {
+        return this.logger;
     }
 }

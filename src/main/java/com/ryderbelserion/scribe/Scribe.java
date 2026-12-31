@@ -1,6 +1,7 @@
 package com.ryderbelserion.scribe;
 
 import com.ryderbelserion.scribe.objects.ScribeLogger;
+import com.ryderbelserion.scribe.objects.other.Pen;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,13 +28,13 @@ public class Scribe {
     public Scribe(
             final String name,
             final String prefix,
+            final Pen pen,
             final Path path,
             final int ceiling,
             final boolean append,
             final boolean isRollover
-
     ) {
-        this.values.put("default", new ScribeLogger(name, prefix).withFileHandler(
+        this.values.put("default", new ScribeLogger(name, prefix, pen).withFileHandler(
                 path,
                 ceiling, // 4kb limit before rolling over.
                 append,
@@ -50,8 +51,8 @@ public class Scribe {
      * @param ceiling the size limit of the default scribe log files
      * @param append this will append to the log file if true
      */
-    public Scribe(final String name, final String prefix, final Path path, final int ceiling, final boolean append) {
-        this(name, prefix, path, ceiling, append, false);
+    public Scribe(final String name, final String prefix, final Pen pen, final Path path, final int ceiling, final boolean append) {
+        this(name, prefix, pen, path, ceiling, append, false);
     }
 
     /**
@@ -62,8 +63,8 @@ public class Scribe {
      * @param path the path of the default scribe for where logs are written to
      * @param ceiling the size limit of the default scribe log files
      */
-    public Scribe(final String name, final String prefix, final Path path, final int ceiling) {
-        this(name, prefix, path, ceiling, true, false);
+    public Scribe(final String name, final String prefix, final Pen pen, final Path path, final int ceiling) {
+        this(name, prefix, pen, path, ceiling, true, false);
     }
 
     /**
@@ -73,8 +74,8 @@ public class Scribe {
      * @param prefix the prefix of the default scribe
      * @param path the path of the default scribe for where logs are written to
      */
-    public Scribe(final String name, final String prefix, final Path path) {
-        this(name, prefix, path, 4000, true, false);
+    public Scribe(final String name, final String prefix, final Pen pen, final Path path) {
+        this(name, prefix, pen, path, 4000, true, false);
     }
 
     /**
