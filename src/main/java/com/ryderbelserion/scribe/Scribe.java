@@ -99,6 +99,17 @@ public class Scribe {
     }
 
     /**
+     * Purges all scribe loggers, and cleans it up.
+     */
+    public void purge() {
+        for (final ScribeLogger logger : this.values.values()) {
+            logger.close();
+        }
+
+        this.values.clear();
+    }
+
+    /**
      * Gets the default logger.
      *
      * @return {@link ScribeLogger}

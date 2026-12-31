@@ -19,6 +19,10 @@ public class DebugLogger extends ScribeLogger {
 
     @Override
     public void log(final LogRecord record) {
+        if (!this.logger.isLoggable(record.getLevel())) {
+            return;
+        }
+
         record.setMessage("[Debug] %s".formatted(record.getMessage()));
 
         this.logger.log(record);

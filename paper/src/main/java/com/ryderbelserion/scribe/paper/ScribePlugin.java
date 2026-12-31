@@ -10,16 +10,17 @@ import org.jspecify.annotations.NonNull;
 public class ScribePlugin extends JavaPlugin {
 
     private final ScribeLogger logger;
+    private final Scribe scribe;
 
     public ScribePlugin() {
-        final Scribe scribe = new Scribe(
+        this.scribe = new Scribe(
                 getName(),
                 "Plugin thread",
                 Pen.of().withConsole("[{name}] {color}{message}{reset}{separator}").withFile("[{date}] [{prefix}/{color}{level}{reset}]: {color}{message}{reset}{separator}"),
                 getDataPath().resolve("logs").resolve("latest.log")
         );
 
-        final ScribeLogger logger = scribe.get();
+        final ScribeLogger logger = this.scribe.get();
 
         logger.warn(Note.of("This is a test with {0} for {1}!"), "Scribe", "placeholders");
 
@@ -29,6 +30,11 @@ public class ScribePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         getLogger().warn("This is a test, {0}", "beans");
+    }
+
+    @Override
+    public void onDisable() {
+        this.scribe.purge();
     }
 
     @Override

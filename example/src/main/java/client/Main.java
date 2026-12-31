@@ -14,7 +14,7 @@ void main() {
         logger.warning("Shutting down!");
         logger.getChild("Debug").warn(Note.of("Shutting down!"));
 
-        logger.close();
+        scribe.purge();
     }));
 
     final ScribeLogger logger = scribe.get();

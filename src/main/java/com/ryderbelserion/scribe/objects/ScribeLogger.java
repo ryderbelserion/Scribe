@@ -31,6 +31,7 @@ import java.util.zip.ZipOutputStream;
  */
 public class ScribeLogger extends Logger {
 
+    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault());
     private final Map<String, ScribeLogger> children = new HashMap<>();
     private final String prefix;
     private final Pen pen;
@@ -73,6 +74,8 @@ public class ScribeLogger extends Logger {
      * @param args      optional arguments used to format the message
      */
     public void info(final Note note, final Throwable throwable, final Object... args) {
+        if (!isLoggable(Level.INFO)) return;
+
         log(record(Level.INFO, note, throwable, args));
     }
 
@@ -84,6 +87,8 @@ public class ScribeLogger extends Logger {
      * @param args      optional arguments used to format the message
      */
     public void warn(final Note note, final Throwable throwable, final Object... args) {
+        if (!isLoggable(Level.WARNING)) return;
+
         log(record(Level.WARNING, note, throwable, args));
     }
 
@@ -95,6 +100,8 @@ public class ScribeLogger extends Logger {
      * @param args      optional arguments used to format the message
      */
     public void error(final Note note, final Throwable throwable, final Object... args) {
+        if (!isLoggable(Level.SEVERE)) return;
+
         log(record(Level.SEVERE, note, throwable, args));
     }
 
@@ -130,6 +137,44 @@ public class ScribeLogger extends Logger {
     }
 
     /**
+     * Logs an informational message.
+     *
+     * @param note the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     */
+    public void info(final Note note, final Throwable throwable) {
+        info(note, throwable, (Object[]) null);
+    }
+
+    /**
+     * Logs an informational message.
+     *
+     * @param note the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     */
+    public void info(final String note, final Throwable throwable) {
+        info(Note.of(note), throwable, (Object[]) null);
+    }
+
+    /**
+     * Logs an informational message.
+     *
+     * @param note the log message
+     */
+    public void info(final Note note) {
+        info(note, (Object[]) null);
+    }
+
+    /**
+     * Logs an informational message.
+     *
+     * @param note the log message
+     */
+    public void info(final String note) {
+        info(Note.of(note), (Object[]) null);
+    }
+
+    /**
      * Logs a warning message with an associated throwable.
      *
      * @param note      the log message
@@ -161,6 +206,44 @@ public class ScribeLogger extends Logger {
     }
 
     /**
+     * Logs a warning message.
+     *
+     * @param note the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     */
+    public void warn(final Note note, final Throwable throwable) {
+        warn(note, throwable, (Object[]) null);
+    }
+
+    /**
+     * Logs a warning message.
+     *
+     * @param note the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     */
+    public void warn(final String note, final Throwable throwable) {
+        warn(Note.of(note), throwable, (Object[]) null);
+    }
+
+    /**
+     * Logs a warning message.
+     *
+     * @param note the log message
+     */
+    public void warn(final Note note) {
+        warn(note, (Object[]) null);
+    }
+
+    /**
+     * Logs a warning message.
+     *
+     * @param note the log message
+     */
+    public void warn(final String note) {
+        warn(Note.of(note), (Object[]) null);
+    }
+
+    /**
      * Logs a severe error message with an associated throwable.
      *
      * @param note      the log message
@@ -189,6 +272,44 @@ public class ScribeLogger extends Logger {
      */
     public void error(final String note, final Object... args) {
         error(Note.of(note), args);
+    }
+
+    /**
+     * Logs a severe error message.
+     *
+     * @param note the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     */
+    public void error(final Note note, final Throwable throwable) {
+        error(note, throwable, (Object[]) null);
+    }
+
+    /**
+     * Logs a severe error message.
+     *
+     * @param note the log message
+     * @param throwable the associated exception or error, or {@code null} if none
+     */
+    public void error(final String note, final Throwable throwable) {
+        error(Note.of(note), throwable, (Object[]) null);
+    }
+
+    /**
+     * Logs a severe error message.
+     *
+     * @param note the log message
+     */
+    public void error(final Note note) {
+        error(note, (Object[]) null);
+    }
+
+    /**
+     * Logs a severe error message.
+     *
+     * @param note the log message
+     */
+    public void error(final String note) {
+        error(Note.of(note), (Object[]) null);
     }
 
     /**
@@ -237,7 +358,7 @@ public class ScribeLogger extends Logger {
                         }
                     }
 
-                    final String time = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault()).format(Instant.now());
+                    final String time = formatter.format(Instant.now());
                     final Path zip = parent.resolve("%s-%s.log.gz".formatted(time, count));
 
                     try (final ZipOutputStream output = new ZipOutputStream(Files.newOutputStream(zip))) {
@@ -247,7 +368,7 @@ public class ScribeLogger extends Logger {
 
                         output.putNextEntry(entry);
 
-                        Files.copy(zip, disk);
+                        Files.copy(disk, output);
 
                         output.closeEntry();
                     } catch (final Exception exception) {
@@ -345,6 +466,9 @@ public class ScribeLogger extends Logger {
      */
     private LogRecord record(final Level level, final Note note, @Nullable final Throwable throwable, final Object... args) {
         final LogRecord record = new LogRecord(level, note.getNote());
+
+        record.setSourceClassName("");
+        record.setSourceMethodName("");
 
         if (throwable != null) {
             record.setThrown(throwable);
