@@ -1,7 +1,32 @@
 [versions]
+## Paper API
+run-paper = "3.2.0" # https://github.com/jpenilla/run-task/
+papermc = "26.4.1.build.+" # https://papermc.io/
+
 ## JSpecify API
 jspecify = "1.0.1" # https://jspecify.dev/docs/using/
 
+## Gradle API
+shadow = "9.6.1" # https://github.com/GradleUp/shadow/
+
 [libraries]
+# https://github.com/jpenilla/run-task/
+run-paper = { module = "xyz.jpenilla:run-task", version.ref = "run-paper" }
+
 # https://jspecify.dev/docs/using/
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+
+# https://papermc.io/
+papermc = { module = "io.papermc.paper:paper-api", version.ref = "papermc" }
+
+# https://github.com/GradleUp/shadow/
+shadow = { module = "com.gradleup.shadow:shadow-gradle-plugin", version.ref = "shadow" }
+
+[bundles]
+build = [
+    "shadow"
+]
+
+paper = [
+    "run-paper"
+]

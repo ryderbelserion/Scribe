@@ -8,6 +8,8 @@ plugins {
 val author = rootProject.property("repository_owner").toString()
 val projectName = rootProject.name
 
+val env: Map<String, String> = System.getenv()
+
 publishing {
     publications {
         create<MavenPublication>("maven") {
@@ -54,13 +56,22 @@ publishing {
             name = projectName
 
             credentials {
-                username = System.getenv().getOrDefault("GRADLE_USERNAME", "")
-                password = System.getenv().getOrDefault("GRADLE_PASSWORD", "")
+                username = env.getOrDefault("GRADLE_USERNAME", "")
+                password = env.getOrDefault("GRADLE_PASSWORD", "")
             }
         }
     }
 }
 
 signing {
-    sign(publishing.publications["maven"])
+    val signingPassword = env.getOrDefault("SIGNING_PASSWORD", "")
+    val signingKey = env.getOrDefault("SIGNING_KEY", "")
+
+    isRequired = signingKey.isNotBlank()
+
+    if (signingKey.isNotBlank()) {
+        useInMemoryPgpKeys(signingKey, signingPassword)
+
+        sign(publishing.publications["maven"])
+    }
 }
