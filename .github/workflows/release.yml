@@ -2,9 +2,6 @@ name: Release Build
 
 env:
   GRADLE_USERNAME: ${{ secrets.GRADLE_USERNAME }}
-  GRADLE_PASSWORD: ${{ secrets.GRADLE_PASSWORD }}
-  ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
-  ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSWORD }}
 
 on:
   workflow_dispatch:
@@ -30,3 +27,7 @@ jobs:
 
       - name: Publish Repository
         run: gradle publish
+        env:
+          GRADLE_PASSWORD: ${{ secrets.GRADLE_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSWORD }}
