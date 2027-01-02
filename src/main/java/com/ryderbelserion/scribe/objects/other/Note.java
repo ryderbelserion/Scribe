@@ -1,3 +1,7 @@
+/*
+* Copyright (c) 2026 Ryder Belserion
+* SPDX-License-Identifier: MIT
+*/
 package com.ryderbelserion.scribe.objects.other;
 
 /**

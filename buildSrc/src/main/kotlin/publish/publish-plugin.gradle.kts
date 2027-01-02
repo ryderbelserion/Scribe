@@ -1,55 +1,53 @@
-import com.vanniktech.maven.publish.Checksum
-
 plugins {
-    id("com.vanniktech.maven.publish")
     id("java-plugin")
+
+    `maven-publish`
+    signing
 }
 
 val author = rootProject.property("repository_owner").toString()
 val projectName = rootProject.name
 
-mavenPublishing {
-    checksums(Checksum.MD5, Checksum.SHA1, Checksum.SHA256, Checksum.SHA512)
-    excludeSignatureChecksums(false)
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            from(components["java"])
 
-    publishToMavenCentral(automaticRelease = true)
-    signAllPublications()
+            groupId = rootProject.group.toString()
+            artifactId = projectName.lowercase()
+            version = rootProject.version.toString()
 
-    coordinates(rootProject.group.toString(), projectName.lowercase(), rootProject.version.toString())
+            pom {
+                name.set(projectName)
+                description.set(rootProject.description)
+                inceptionYear.set("2027")
 
-    pom {
-        name.set(projectName)
+                url.set("https://github.com/$author/$projectName/")
 
-        description.set(rootProject.description)
+                licenses {
+                    license {
+                        name.set("MIT License")
+                        url.set("https://opensource.org/licenses/MIT")
+                    }
+                }
 
-        inceptionYear.set("2026")
+                developers {
+                    developer {
+                        id.set(author)
+                        name.set("Ryder Belserion")
+                        url.set("https://github.com/$author/")
+                    }
+                }
 
-        url.set("https://github.com/${author}/${projectName}/")
-
-        licenses {
-            license {
-                name.set("MIT License")
-                url.set("https://opensource.org/licenses/MIT")
+                scm {
+                    url.set("https://github.com/$author/$projectName/")
+                    connection.set("scm:git:https://github.com/$author/$projectName.git")
+                    developerConnection.set("scm:git:ssh://git@github.com/$author/$projectName.git")
+                }
             }
-        }
-
-        developers {
-            developer {
-                id.set(author)
-                name.set("Ryder Belserion")
-                url.set("https://github.com/${author}/")
-            }
-        }
-
-        scm {
-            url.set("https://github.com/${author}/${projectName}/")
-            connection.set("scm:git:git://github.com/${author}/${projectName}.git")
-            developerConnection.set("scm:git:ssh://git@github.com/ryderbelserion/${projectName}.git")
         }
     }
-}
 
-publishing {
     repositories {
         maven {
             url = uri("https://repo.crazycrew.us/releases")
@@ -61,4 +59,8 @@ publishing {
             }
         }
     }
+}
+
+signing {
+    sign(publishing.publications["maven"])
 }

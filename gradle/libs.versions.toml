@@ -1,17 +1,7 @@
 [versions]
-## Better Annotations
+## JSpecify API
 jspecify = "1.0.1" # https://jspecify.dev/docs/using/
 
-## Gradle API
-vanniktech = "0.37.0" # https://github.com/vanniktech/gradle-maven-publish-plugin/
-
 [libraries]
-# https://github.com/vanniktech/gradle-maven-publish-plugin/
-vanniktech = { module = "com.vanniktech.maven.publish:com.vanniktech.maven.publish.gradle.plugin", version.ref = "vanniktech" }
-
 # https://jspecify.dev/docs/using/
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
-[bundles]
-build = [
-    "vanniktech"
-]
